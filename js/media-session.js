@@ -1,7 +1,7 @@
 export function setupMediaSession({ title, artist, artwork, onPlay, onPause, onSeekBackward, onSeekForward, onSeekTo, onPrev, onNext }) {
   if (!('mediaSession' in navigator)) return;
   navigator.mediaSession.metadata = new MediaMetadata({
-    title: title || 'Soloviiko',
+    title: title || 'Soloveiko',
     artist: artist || '',
     artwork: artwork || []
   });

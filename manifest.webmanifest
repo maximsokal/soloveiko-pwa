@@ -1,8 +1,8 @@
 {
-  "id": "/soloviiko-pwa/",
-  "name": "Soloviiko Player",
-  "short_name": "Soloviiko",
-  "description": "Offline audiobook player for Soloviiko books",
+  "id": "/soloveiko-pwa/",
+  "name": "Soloveiko Player",
+  "short_name": "Soloveiko",
+  "description": "Offline audiobook player for Soloveiko books",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

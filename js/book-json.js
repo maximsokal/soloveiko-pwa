@@ -40,7 +40,9 @@ export function validateBookJson(raw) {
     }
   }
 
-  const schema = raw.schema == null ? undefined : str(raw.schema, 'schema', { required: true, max: 200 });
+  const declared = raw.schema == null ? undefined : str(raw.schema, 'schema', { required: true, max: 200 });
+  // The same format under the new product name.
+  const schema = declared === 'soloveiko.audiobook.v1' ? SCHEMA : declared;
   if (schema && schema !== SCHEMA) throw new Error(`book.json: невідома schema ${schema}`);
   if (schema === SCHEMA) {
     if (!id) throw new Error('book.json: id обов’язкове для soloviiko.audiobook.v1');

@@ -1,6 +1,7 @@
-/* Soloviiko Player service worker: app shell only. Never caches user books. */
-const CACHE_PREFIX = 'soloviiko-pwa-shell-';
-const VERSION = `${CACHE_PREFIX}v4`;
+/* Soloveiko Player service worker: app shell only. Never caches user books. */
+const CACHE_PREFIX = 'soloveiko-pwa-shell-';
+const OLD_CACHE_PREFIX = 'soloviiko-pwa-shell-';
+const VERSION = `${CACHE_PREFIX}v5`;
 const SHELL = [
   './',
   './index.html',
@@ -40,9 +41,9 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) => Promise.all(
-      // Only stale caches owned by Soloviiko PWA; other apps on the same origin
+      // Only stale caches owned by Soloveiko PWA; other apps on the same origin
       // keep theirs.
-      keys.filter((key) => key.startsWith(CACHE_PREFIX) && key !== VERSION).map((key) => caches.delete(key))
+      keys.filter((key) => (key.startsWith(CACHE_PREFIX) && key !== VERSION) || key.startsWith(OLD_CACHE_PREFIX)).map((key) => caches.delete(key))
     ))
   );
 });
