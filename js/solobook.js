@@ -1,3 +1,4 @@
+import {t as tr} from './locale.js';
 const EOCD = 0x06054b50;
 const ZIP64_EOCD = 0x06064b50;
 const ZIP64_LOCATOR = 0x07064b50;
@@ -15,14 +16,14 @@ function safeNumber(value, label) {
 }
 
 function getU64(view, offset, label) {
-  if (typeof view.getBigUint64 !== 'function') throw new Error('.solobook: ZIP64 is not supported');
+  if (typeof view.getBigUint64 !== 'function') throw new Error(tr('.solobook: ZIP64 не підтримується'));
   return safeNumber(view.getBigUint64(offset, true), label);
 }
 
 async function readBytes(file, offset, length) {
   if (!Number.isSafeInteger(offset) || !Number.isSafeInteger(length)
     || offset < 0 || length < 0 || offset > file.size || length > file.size - offset) {
-    throw new Error('.solobook: archive range is outside the file');
+    throw new Error(tr('.solobook: діапазон архіву виходить за межі файлу'));
   }
   return new Uint8Array(await file.slice(offset, offset + length).arrayBuffer());
 }
@@ -36,7 +37,7 @@ function findEndRecord(bytes, absoluteOffset) {
       return { view, offset, absoluteOffset: absoluteOffset + offset };
     }
   }
-  throw new Error('.solobook: ZIP end record is missing');
+  throw new Error(tr('.solobook: немає кінцевого запису ZIP'));
 }
 
 function zip64Values(extra, needs) {
@@ -46,14 +47,14 @@ function zip64Values(extra, needs) {
     const length = view.getUint16(offset + 2, true);
     const start = offset + 4;
     const end = start + length;
-    if (end > extra.length) throw new Error('.solobook: invalid ZIP extra field');
+    if (end > extra.length) throw new Error(tr('.solobook: некоректне додаткове поле ZIP'));
     if (id === ZIP64_EXTRA) {
       let cursor = start;
       const values = {};
       for (const [key, required] of needs) {
         if (!required) continue;
         const width = key === 'diskNumber' ? 4 : 8;
-        if (cursor + width > end) throw new Error('.solobook: truncated ZIP64 extra field');
+        if (cursor + width > end) throw new Error(tr('.solobook: обрізане додаткове поле ZIP64'));
         values[key] = width === 4
           ? view.getUint32(cursor, true)
           : getU64(view, cursor, `ZIP64 ${key}`);
@@ -63,7 +64,7 @@ function zip64Values(extra, needs) {
     }
     offset = end;
   }
-  if (needs.some(([, required]) => required)) throw new Error('.solobook: required ZIP64 extra field is missing');
+  if (needs.some(([, required]) => required)) throw new Error(tr('.solobook: бракує обов’язкового поля ZIP64'));
   return {};
 }
 
@@ -71,7 +72,7 @@ function validateName(name) {
   if (!name || name.startsWith('/') || name.startsWith('\\') || name.includes('\\')
     || name.includes('\0') || /^[A-Za-z]:/.test(name)
     || name.split('/').some((part) => part === '.' || part === '..')) {
-    throw new Error('.solobook: unsafe archive path');
+    throw new Error(tr('.solobook: небезпечний шлях в архіві'));
   }
 }
 
@@ -92,19 +93,20 @@ const CRC_TABLE = crcTable();
 export async function verifyStoredCrc(blob, expected, { signal, onChunk, onProgress } = {}) {
   let crc = 0xffffffff;
   for (let offset = 0; offset < blob.size; offset += READ_CHUNK) {
-    if (signal?.aborted) throw new DOMException('Import cancelled', 'AbortError');
+    if (signal?.aborted) throw new DOMException(tr('Імпорт скасовано'), 'AbortError');
     const bytes = new Uint8Array(await blob.slice(offset, Math.min(offset + READ_CHUNK, blob.size)).arrayBuffer());
     if (onChunk) onChunk(bytes);
     for (const byte of bytes) crc = (crc >>> 8) ^ CRC_TABLE[(crc ^ byte) & 0xff];
     if (onProgress) onProgress(Math.min(offset + READ_CHUNK, blob.size), blob.size);
   }
+  signal?.throwIfAborted();
   crc = (crc ^ 0xffffffff) >>> 0;
-  if (crc !== expected) throw new Error('.solobook: CRC check failed');
+  if (crc !== expected) throw new Error(tr('.solobook: перевірка CRC не пройшла'));
 }
 
 export async function openStoredSolobook(file) {
   if (!file || !Number.isSafeInteger(file.size) || file.size < 22) {
-    throw new Error('.solobook: file is too small');
+    throw new Error(tr('.solobook: файл замалий'));
   }
   const tailSize = Math.min(file.size, 22 + 0xffff);
   const tailOffset = file.size - tailSize;
@@ -118,7 +120,7 @@ export async function openStoredSolobook(file) {
   const centralDisk = endView.getUint16(end.offset + 6, true);
   const diskEntries = endView.getUint16(end.offset + 8, true);
   if (disk !== 0 || centralDisk !== 0 || diskEntries !== entryCount) {
-    throw new Error('.solobook: split ZIP archives are not supported');
+    throw new Error(tr('.solobook: багатотомні ZIP-архіви не підтримуються'));
   }
 
   const zip64Required = entryCount === 0xffff || centralSize === 0xffffffff || centralOffset === 0xffffffff;
@@ -131,27 +133,27 @@ export async function openStoredSolobook(file) {
       throw new Error('.solobook: ZIP64 locator is invalid');
     }
     const zip64Offset = getU64(locatorView, 8, 'ZIP64 end offset');
-    if (zip64Offset > locatorOffset - 56) throw new Error('.solobook: ZIP64 end record overlaps its locator');
+    if (zip64Offset > locatorOffset - 56) throw new Error(tr('.solobook: кінцевий запис ZIP64 перекриває свій локатор'));
     const record = await readBytes(file, zip64Offset, 56);
     const recordView = new DataView(record.buffer, record.byteOffset, record.byteLength);
     const recordLength = getU64(recordView, 4, 'ZIP64 record length');
     if (recordView.getUint32(0, true) !== ZIP64_EOCD || recordLength < 44
       || recordLength > locatorOffset - zip64Offset - 12) {
-      throw new Error('.solobook: ZIP64 end record is invalid');
+      throw new Error(tr('.solobook: некоректний кінцевий запис ZIP64'));
     }
     if (recordView.getUint32(16, true) !== 0 || recordView.getUint32(20, true) !== 0) {
-      throw new Error('.solobook: split ZIP64 archives are not supported');
+      throw new Error(tr('.solobook: багатотомні архіви ZIP64 не підтримуються'));
     }
     const entriesOnDisk = getU64(recordView, 24, 'ZIP64 disk entry count');
     entryCount = getU64(recordView, 32, 'ZIP64 entry count');
-    if (entriesOnDisk !== entryCount) throw new Error('.solobook: ZIP64 entry counts disagree');
+    if (entriesOnDisk !== entryCount) throw new Error(tr('.solobook: кількість записів ZIP64 не збігається'));
     centralSize = getU64(recordView, 40, 'ZIP64 central directory size');
     centralOffset = getU64(recordView, 48, 'ZIP64 central directory offset');
   }
 
   if (entryCount < 1 || entryCount > MAX_ENTRIES || centralSize > MAX_CENTRAL_BYTES
     || centralOffset > file.size || centralSize > file.size - centralOffset) {
-    throw new Error('.solobook: central directory is too large or invalid');
+    throw new Error(tr('.solobook: центральний каталог завеликий або некоректний'));
   }
   const bytes = await readBytes(file, centralOffset, centralSize);
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
@@ -159,7 +161,7 @@ export async function openStoredSolobook(file) {
   let cursor = 0;
   for (let index = 0; index < entryCount; index += 1) {
     if (cursor + 46 > bytes.length || view.getUint32(cursor, true) !== CENTRAL) {
-      throw new Error('.solobook: central directory entry is invalid');
+      throw new Error(tr('.solobook: некоректний запис центрального каталогу'));
     }
     const flags = view.getUint16(cursor + 8, true);
     const method = view.getUint16(cursor + 10, true);
@@ -169,15 +171,16 @@ export async function openStoredSolobook(file) {
     const nameLength = view.getUint16(cursor + 28, true);
     const extraLength = view.getUint16(cursor + 30, true);
     const commentLength = view.getUint16(cursor + 32, true);
+    const diskNumber = view.getUint16(cursor + 34, true);
     let localOffset = view.getUint32(cursor + 42, true);
     const endOffset = cursor + 46 + nameLength + extraLength + commentLength;
-    if (endOffset > bytes.length) throw new Error('.solobook: truncated central directory entry');
+    if (endOffset > bytes.length) throw new Error(tr('.solobook: обрізаний запис центрального каталогу'));
     const nameBytes = bytes.subarray(cursor + 46, cursor + 46 + nameLength);
     let name;
     try {
       name = new TextDecoder('utf-8', { fatal: true }).decode(nameBytes);
     } catch {
-      throw new Error('.solobook: archive paths must be UTF-8');
+      throw new Error(tr('.solobook: шляхи в архіві мають бути в UTF-8'));
     }
     validateName(name);
     const extraStart = cursor + 46 + nameLength;
@@ -186,51 +189,72 @@ export async function openStoredSolobook(file) {
       ['uncompressedSize', uncompressedSize === 0xffffffff],
       ['compressedSize', compressedSize === 0xffffffff],
       ['localOffset', localOffset === 0xffffffff],
-      ['diskNumber', view.getUint16(cursor + 34, true) === 0xffff]
+      ['diskNumber', diskNumber === 0xffff]
     ];
     const wide = zip64Values(extra, needs);
     if (uncompressedSize === 0xffffffff) uncompressedSize = wide.uncompressedSize;
     if (compressedSize === 0xffffffff) compressedSize = wide.compressedSize;
     if (localOffset === 0xffffffff) localOffset = wide.localOffset;
-    if (wide.diskNumber != null && wide.diskNumber !== 0) throw new Error('.solobook: split ZIP entry');
-    if (entries.has(name)) throw new Error('.solobook: duplicate archive path');
+    if ((wide.diskNumber ?? diskNumber) !== 0) throw new Error('.solobook: split ZIP entry');
+    if (entries.has(name)) throw new Error(tr('.solobook: повторюваний шлях в архіві'));
     entries.set(name, { name, flags, method, crc32, compressedSize, uncompressedSize, localOffset });
     cursor = endOffset;
   }
-  if (cursor !== bytes.length) throw new Error('.solobook: unexpected central directory data');
+  if (cursor !== bytes.length) throw new Error(tr('.solobook: зайві дані в центральному каталозі'));
+
+  const ordered = [...entries.values()].sort((a, b) => a.localOffset - b.localOffset);
+  const limits = new Map();
+  for (const [index, entry] of ordered.entries()) {
+    const limit = ordered[index + 1]?.localOffset ?? centralOffset;
+    if (entry.localOffset > centralOffset - 30 || limit - entry.localOffset < 30
+      || entry.compressedSize > limit - entry.localOffset - 30) {
+      throw new Error(tr('.solobook: записи архіву перекриваються або виходять за межі даних'));
+    }
+    limits.set(entry.localOffset, limit);
+  }
 
   async function get(name, { verify = true, signal, type = '' } = {}) {
     const entry = entries.get(name);
     if (!entry) return null;
     if ((entry.flags & 1) !== 0 || entry.method !== 0
       || entry.compressedSize !== entry.uncompressedSize) {
-      throw new Error(`.solobook: ${name} must be an unencrypted stored entry`);
+      throw new Error(`.solobook: ${name}${tr(' має бути незашифрованим записом без стиснення')}`);
     }
-    if (entry.localOffset > centralOffset - 30) {
-      throw new Error(`.solobook: ${name} local header is outside the data section`);
-    }
+    const limit = limits.get(entry.localOffset);
     const header = await readBytes(file, entry.localOffset, 30);
     const localView = new DataView(header.buffer, header.byteOffset, header.byteLength);
     if (localView.getUint32(0, true) !== LOCAL
       || localView.getUint16(6, true) !== entry.flags
       || localView.getUint16(8, true) !== entry.method) {
-      throw new Error(`.solobook: ${name} local header disagrees with the directory`);
+      throw new Error(`.solobook: ${name}${tr(': локальний заголовок не відповідає каталогу')}`);
     }
     const localNameLength = localView.getUint16(26, true);
     const localExtraLength = localView.getUint16(28, true);
+    const dataOffsetInEntry = 30 + localNameLength + localExtraLength;
+    if (dataOffsetInEntry > limit - entry.localOffset
+      || entry.compressedSize > limit - entry.localOffset - dataOffsetInEntry) {
+      throw new Error(`.solobook: ${name}${tr(': дані перекривають інший запис архіву')}`);
+    }
+    if ((entry.flags & 8) === 0) { // Data-descriptor entries may omit these in the local header.
+      const localCrc = localView.getUint32(14, true);
+      const compressed = localView.getUint32(18, true);
+      const uncompressed = localView.getUint32(22, true);
+      const extra = (compressed === 0xffffffff || uncompressed === 0xffffffff)
+        ? zip64Values(await readBytes(file, entry.localOffset + 30 + localNameLength, localExtraLength), [
+          ['uncompressedSize', uncompressed === 0xffffffff],
+          ['compressedSize', compressed === 0xffffffff],
+        ]) : {};
+      if (localCrc !== entry.crc32 || (extra.compressedSize ?? compressed) !== entry.compressedSize
+        || (extra.uncompressedSize ?? uncompressed) !== entry.uncompressedSize) {
+        throw new Error(`.solobook: ${name}${tr(': локальний заголовок не відповідає каталогу')}`);
+      }
+    }
     const localNameBytes = await readBytes(file, entry.localOffset + 30, localNameLength);
     let localName;
     try { localName = new TextDecoder('utf-8', { fatal: true }).decode(localNameBytes); }
-    catch { throw new Error('.solobook: local path is not UTF-8'); }
-    if (localName !== name) throw new Error(`.solobook: ${name} local path disagrees with the directory`);
-    const dataOffsetInEntry = 30 + localNameLength + localExtraLength;
-    if (dataOffsetInEntry > centralOffset - entry.localOffset) {
-      throw new Error(`.solobook: ${name} data overlaps the central directory`);
-    }
+    catch { throw new Error(tr('.solobook: локальний шлях не в UTF-8')); }
+    if (localName !== name) throw new Error(`.solobook: ${name}${tr(': локальний шлях не відповідає каталогу')}`);
     const dataOffset = entry.localOffset + dataOffsetInEntry;
-    if (entry.compressedSize > centralOffset - dataOffset) {
-      throw new Error(`.solobook: ${name} data overlaps the central directory`);
-    }
     const blob = file.slice(dataOffset, dataOffset + entry.uncompressedSize, type);
     if (verify) await verifyStoredCrc(blob, entry.crc32, { signal });
     return { blob, size: entry.uncompressedSize, crc32: entry.crc32 };

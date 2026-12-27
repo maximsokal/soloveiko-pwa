@@ -2,77 +2,123 @@
 <html lang="uk" data-theme="dark">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Soloveiko Player</title>
-  <meta name="theme-color" content="#101418">
+  <meta name="theme-color" content="#0b0a11">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./css/tokens.css">
+  <link rel="stylesheet" href="./css/ui.css">
   <link rel="stylesheet" href="./css/app.css">
 </head>
 <body>
-  <header class="topbar">
+  <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4.2" height="14" rx="1.4"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.4"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><rect x="5" y="6" width="2.6" height="12" rx="1.2"/><path d="M19 7v10a1 1 0 0 1-1.55.83l-7.6-5a1 1 0 0 1 0-1.66l7.6-5A1 1 0 0 1 19 7z"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><rect x="16.4" y="6" width="2.6" height="12" rx="1.2"/><path d="M5 7v10a1 1 0 0 0 1.55.83l7.6-5a1 1 0 0 0 0-1.66l-7.6-5A1 1 0 0 0 5 7z"/></symbol>
+    <symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></symbol>
+  </svg>
+
+  <header class="topbar glass">
+    <img class="mark" src="./icons/icon-192.png" alt="" width="40" height="40">
     <h1>Soloveiko Player</h1>
-    <button id="theme-toggle" class="ghost" type="button" aria-label="Тема">◐</button>
+    <a class="button support small patreon-link" href="https://patreon.com/MaximSokolenko" target="_blank" rel="noopener noreferrer" aria-label="Підтримати Soloveiko на Patreon">Patreon</a>
+    <button id="theme-toggle" class="icon-button" type="button" aria-label="Тема"><svg class="icon" aria-hidden="true"><use href="#i-theme"/></svg></button>
   </header>
 
   <main>
-    <section id="library-view">
+    <section id="library-view" class="rise">
       <div class="toolbar">
-        <label class="btn primary">
+        <label class="button primary">
           Імпорт книги
           <input id="file-input" type="file" accept=".solobook,.m4b,.json,application/zip,audio/mp4,application/json,application/octet-stream" multiple hidden>
         </label>
-        <button id="install-btn" class="btn" type="button" hidden>Встановити</button>
-        <button id="direct-btn" class="btn" type="button">Відкрити напряму</button>
+        <button id="install-btn" type="button" hidden>Встановити</button>
+        <button id="direct-btn" type="button">Відкрити напряму</button>
         <input id="direct-input" type="file" accept=".m4b,audio/mp4" hidden>
+        <select id="locale" class="locale" aria-label="Мова"><option value="uk">UA</option><option value="en">EN</option></select>
       </div>
       <p id="storage-info" class="muted"></p>
+      <p id="storage-note" class="note" hidden>Браузер не надав постійне сховище: дані можуть бути очищені. Зберігайте оригінали файлів.</p>
       <p id="import-status" class="muted" role="status"></p>
+      <button id="cancel-import" type="button" hidden>Скасувати імпорт</button>
       <ul id="book-list" class="book-list"></ul>
       <h3 id="direct-heading" hidden>Прямий доступ</h3>
       <ul id="direct-list" class="book-list"></ul>
-      <p id="empty" class="muted">Бібліотека порожня.</p>
+      <div id="empty" class="empty">
+        <span class="wave" id="empty-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        <p>Бібліотека порожня.</p>
+      </div>
     </section>
 
-    <section id="player-view" hidden>
-      <button id="back-btn" class="ghost" type="button">← Бібліотека</button>
+    <section id="player-view" class="rise" hidden>
+      <button id="back-btn" type="button">← Бібліотека</button>
+      <div class="cover"><span class="wave" id="cover-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
       <h2 id="book-title"></h2>
       <p id="book-author" class="muted"></p>
 
-      <div class="player-card">
-        <div class="progress-row">
-          <span id="pos" class="mono">0:00</span>
-          <input id="seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Позиція">
-          <span id="dur" class="mono">0:00</span>
-        </div>
+      <div class="card player-card">
+        <input id="seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Позиція">
+        <div class="times"><span id="pos">0:00</span><span id="dur">0:00</span></div>
         <div class="controls">
-          <button id="chapter-prev" class="btn" type="button" aria-label="Попередня глава">⏮</button>
-          <button id="back15" class="btn" type="button" aria-label="Назад 15 секунд">−15</button>
-          <button id="play" class="btn big" type="button" aria-label="Грати">▶</button>
-          <button id="fwd30" class="btn" type="button" aria-label="Вперед 30 секунд">+30</button>
-          <button id="chapter-next" class="btn" type="button" aria-label="Наступна глава">⏭</button>
+          <button id="chapter-prev" class="icon-button" type="button" aria-label="Попередня глава"><svg class="icon solid" aria-hidden="true"><use href="#i-prev"/></svg></button>
+          <button id="back15" type="button" aria-label="Назад 15 секунд">−15</button>
+          <button id="play" class="primary" type="button" aria-label="Грати"><svg class="icon solid" aria-hidden="true"><use href="#i-play"/></svg><svg class="icon solid" aria-hidden="true"><use href="#i-pause"/></svg></button>
+          <button id="fwd30" type="button" aria-label="Вперед 30 секунд">+30</button>
+          <button id="chapter-next" class="icon-button" type="button" aria-label="Наступна глава"><svg class="icon solid" aria-hidden="true"><use href="#i-next"/></svg></button>
         </div>
-        <div class="controls wrap">
-          <label>Швидкість
-            <select id="rate">
-              <option value="0.75">0.75×</option>
-              <option value="1" selected>1×</option>
-              <option value="1.25">1.25×</option>
-              <option value="1.5">1.5×</option>
-              <option value="2">2×</option>
-            </select>
+        <div class="settings">
+          <label><span>Швидкість <span id="rate-value">1×</span></span>
+            <input id="rate" type="range" min="0.75" max="2" step="0.05" value="1" aria-label="Швидкість">
           </label>
-          <label>Таймер сну
-            <select id="sleep">
-              <option value="0">Вимк.</option>
-              <option value="15">15 хв</option>
-              <option value="30">30 хв</option>
-              <option value="60">60 хв</option>
-            </select>
+          <label><span>Таймер сну <span id="sleep-value">Вимк.</span></span>
+            <input id="sleep" type="range" min="0" max="60" step="5" value="0" aria-label="Таймер сну">
           </label>
         </div>
         <p id="sleep-status" class="muted"></p>
       </div>
+
+      <button type="button" id="read-btn" aria-controls="reader" aria-expanded="false">Читати</button>
+      <button type="button" id="marks-btn" aria-controls="marks" aria-expanded="false">Закладки</button>
+      <section id="marks" class="card reading-tools" hidden aria-label="Закладки">
+        <div class="reading-row">
+          <button id="mark-audio" type="button">Зберегти позицію аудіо</button>
+          <button id="mark-text" type="button">Зберегти текст</button>
+        </div>
+        <ol id="mark-list"></ol>
+      </section>
+      <p id="reading-status" role="status" class="muted"></p>
+      <dialog id="mark-dialog" class="ask">
+        <form method="dialog">
+          <label>Назва закладки<input id="mark-name" maxlength="120" autocomplete="off"></label>
+          <div class="ask-actions">
+            <button value="save" class="primary">Зберегти</button>
+            <button value="cancel" class="ghost">Скасувати</button>
+          </div>
+        </form>
+      </dialog>
+      <article id="reader" class="card" hidden aria-labelledby="reader-title">
+        <div class="reading-tools">
+          <div class="reading-row">
+            <input type="search" id="search-text" placeholder="Пошук у книзі" aria-label="Пошук у книзі">
+            <button id="save-selection" type="button">У закладки</button>
+          </div>
+          <p id="search-status" role="status" class="muted"></p>
+          <div class="reading-row" id="search-nav" hidden>
+            <button id="hit-prev" type="button">Попередній</button>
+            <button id="hit-next" type="button">Наступний</button>
+          </div>
+          <ol id="search-list"></ol>
+          <div class="reading-row">
+            <button type="button" hidden id="listen-hit">Слухати звідси</button>
+            <button type="button" hidden id="follow-audio">До відтворення</button>
+          </div>
+        </div>
+        <h3 id="reader-title"></h3>
+        <p id="reader-status" class="muted" role="status"></p>
+        <div id="reader-text" tabindex="0"></div>
+      </article>
 
       <h3>Глави</h3>
       <ol id="chapter-list" class="chapter-list"></ol>

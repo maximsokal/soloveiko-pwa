@@ -1,3 +1,4 @@
+import {t as tr} from './locale.js';
 const decoder = new TextDecoder('utf-8');
 
 function fourcc(view, offset) {
@@ -43,9 +44,9 @@ export async function readTopLevelBox(file, wanted, maxSize = 32 * 1024 * 1024) 
     } else if (size === 0) {
       size = file.size - offset;
     }
-    if (size < header) return null;
+    if (!Number.isSafeInteger(size) || size < header || size > file.size - offset) return null;
     if (type === wanted) {
-      if (size > maxSize) throw new Error(`${wanted} завеликий: ${size} байт`);
+      if (size > maxSize) throw new Error(`${wanted}${tr(' завеликий: ')}${size}${tr(' байт')}`);
       return new Uint8Array(await file.slice(offset + header, offset + size).arrayBuffer());
     }
     offset += size;
@@ -95,7 +96,10 @@ function parseIlst(view, box) {
 }
 
 function parseMvhd(view, box) {
+  if (box.end <= box.start) throw new Error(tr('M4B: неповний mvhd'));
   const version = view.getUint8(box.start);
+  const minimum = version === 0 ? 20 : version === 1 ? 32 : Infinity;
+  if (box.end - box.start < minimum) throw new Error(tr('M4B: неповний або непідтримуваний mvhd'));
   if (version === 0) {
     const timescale = view.getUint32(box.start + 12);
     const duration = view.getUint32(box.start + 16);
@@ -108,7 +112,7 @@ function parseMvhd(view, box) {
 
 export async function parseM4b(file) {
   const moov = await readTopLevelBox(file, 'moov');
-  if (!moov) throw new Error('M4B: не знайдено moov');
+  if (!moov) throw new Error(tr('M4B: не знайдено moov'));
   const view = new DataView(moov.buffer, moov.byteOffset, moov.byteLength);
   let durationSec = 0;
   let chapters = [];

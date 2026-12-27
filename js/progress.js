@@ -1,4 +1,4 @@
-import { chapterById } from './chapters.js';
+import { chapterById, normalizeTitle } from './chapters.js';
 
 export function clampPosition(positionSec, durationSec) {
   const max = Math.max(0, (durationSec || 0) - 0.25);
@@ -39,17 +39,43 @@ export function makeProgressRecord({ bookId, revision, chapter, chapterIndex, po
   };
 }
 
+function chapterTitle(chapter) {
+  return normalizeTitle(chapter.title).normalize('NFC');
+}
+
+function uniqueTitle(title, chapters) {
+  let found = false;
+  for (const chapter of chapters) {
+    if (chapterTitle(chapter) !== title) continue;
+    if (found) return false;
+    found = true;
+  }
+  return found;
+}
+
+function matchesAcrossRevisions(chapter, chapters, previousChapters) {
+  const previous = previousChapters?.find((entry) => entry.chapterId === chapter.chapterId);
+  if (!previous) return false;
+  if (previous.chapterIdSource === 'source' && chapter.chapterIdSource === 'source') return true;
+  // A legacy or generated ID is only usable when it matches an unambiguous
+  // title on both sides. Position and duration don't identify the content.
+  const title = chapterTitle(chapter);
+  return Boolean(title) && chapterTitle(previous) === title
+    && uniqueTitle(title, chapters) && uniqueTitle(title, previousChapters);
+}
+
 // Restores by chapterId, never by chapter index. Relative position is used when
 // the chapter duration changed; legacy records without a recorded chapter
 // duration are only reused when their absolute position fits the current
 // chapter, because their old bounds are unknown.
-export function resolveRestore(progressList, chapters, revision) {
+export function resolveRestore(progressList, chapters, revision, chaptersByRevision = new Map()) {
   const sorted = [...(progressList || [])].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-  const bookDuration = chapters.reduce((max, chapter) => Math.max(max, chapter.endSec || 0), 0);
   for (const progress of sorted) {
     const index = chapterById(progress.chapterId, chapters);
     if (index < 0) continue;
     const chapter = chapters[index];
+    const revisionMatched = progress.revision === revision;
+    if (!revisionMatched && !matchesAcrossRevisions(chapter, chapters, chaptersByRevision.get(progress.revision))) continue;
     const duration = chapterDuration(chapter);
     const hasRelative = Number.isFinite(progress.chapterDurationSec)
       && progress.chapterDurationSec > 0
@@ -74,17 +100,18 @@ export function resolveRestore(progressList, chapters, revision) {
       fraction = duration > 0 ? offsetSec / duration : 0;
       positionSec = chapter.startSec + offsetSec;
     } else {
-      // Older records have no trustworthy source chapter bounds. Preserve
-      // their absolute position and avoid manufacturing relative metadata.
-      positionSec = clampPosition(progress.positionSec, bookDuration);
-      exact = false;
+      // A legacy time is usable only within the chapter it names. After
+      // a reorder it can point to another chapter or to a gap.
+      const saved = progress.positionSec;
+      if (!Number.isFinite(saved) || saved < chapter.startSec || saved >= chapter.endSec) continue;
+      positionSec = saved;
     }
     return {
       chapterIndex: index,
       positionSec,
       offsetSec,
       fraction,
-      revisionMatched: progress.revision === revision,
+      revisionMatched,
       exact,
       mode
     };

@@ -1,3 +1,4 @@
+import {t as tr} from './locale.js';
 export function normalizeTitle(title) {
   return String(title || '').replace(/\s+/g, ' ').trim();
 }
@@ -19,45 +20,45 @@ function uniqueId(base, used) {
   return id;
 }
 
-// Chapter ids survive reordering because they are derived from titles (or kept
-// from the source), not from positions. Duplicate titles get an occurrence
-// suffix (#2, #3...). Source ids are preserved verbatim when keepExisting is set.
+// Preserve existing keys. A generated title/occurrence ID only identifies
+// a chapter inside this revision; keep provenance separate from the ID.
 export function assignChapterIds(chapters, { keepExisting = false } = {}) {
   const used = new Set();
   if (keepExisting) {
     for (const chapter of chapters) {
       if (chapter.chapterId == null) continue;
       const id = String(chapter.chapterId).trim();
-      if (!id) throw new Error('chapterId не може бути порожнім');
-      if (used.has(id)) throw new Error(`Повторюваний chapterId: ${id}`);
+      if (!id) throw new Error(tr('chapterId не може бути порожнім'));
+      if (used.has(id)) throw new Error(`${tr('Повторюваний chapterId: ')}${id}`);
       used.add(id);
     }
   }
   const seen = new Map();
   return chapters.map((chapter, index) => {
     let chapterId;
-    if (keepExisting && chapter.chapterId != null) {
+    const supplied = keepExisting && chapter.chapterId != null;
+    if (supplied) {
       chapterId = String(chapter.chapterId).trim();
     } else {
-      const base = normalizeTitle(chapter.title) || `Глава ${index + 1}`;
+      const base = normalizeTitle(chapter.title) || `${tr('Глава ')}${index + 1}`;
       const occurrence = (seen.get(base) || 0) + 1;
       seen.set(base, occurrence);
       chapterId = uniqueId(occurrence === 1 ? base : `${base}#${occurrence}`, used);
     }
-    return { ...chapter, index, chapterId };
+    return { ...chapter, index, chapterId, chapterIdSource: supplied ? 'source' : 'generated' };
   });
 }
 
 // Validates monotonic, non-overlapping chapter bounds and fills missing ends.
 // Duration 0/unknown skips the upper-bound checks (metadata is the authority).
 export function normalizeChapters(chapters, durationSec = 0) {
-  if (!Array.isArray(chapters)) throw new Error('Глави: очікується масив');
+  if (!Array.isArray(chapters)) throw new Error(tr('Глави: очікується масив'));
   const duration = Number.isFinite(durationSec) && durationSec > 0 ? durationSec : 0;
   for (let index = 1; index < chapters.length; index += 1) {
     const previous = Number(chapters[index - 1]?.startSec);
     const current = Number(chapters[index]?.startSec);
     if (Number.isFinite(previous) && Number.isFinite(current) && current < previous) {
-      throw new Error('Глави: порядок початків не монотонний');
+      throw new Error(tr('Глави: порядок початків не монотонний'));
     }
   }
   const result = [];
@@ -65,30 +66,30 @@ export function normalizeChapters(chapters, durationSec = 0) {
     const raw = chapters[index] || {};
     const start = raw.startSec;
     if (typeof start !== 'number' || !Number.isFinite(start) || start < 0) {
-      throw new Error(`Глава ${index + 1}: невалідний початок`);
+      throw new Error(`${tr('Глава ')}${index + 1}${tr(': невалідний початок')}`);
     }
-    if (duration && start > duration) throw new Error(`Глава ${index + 1}: початок поза тривалістю`);
+    if (duration && start > duration) throw new Error(`${tr('Глава ')}${index + 1}${tr(': початок поза тривалістю')}`);
     const hasEnd = raw.endSec != null;
     let end;
     if (hasEnd) {
       end = raw.endSec;
       if (typeof end !== 'number' || !Number.isFinite(end) || end <= start) {
-        throw new Error(`Глава ${index + 1}: невалідний кінець`);
+        throw new Error(`${tr('Глава ')}${index + 1}${tr(': невалідний кінець')}`);
       }
     } else if (index + 1 < chapters.length) {
       end = chapters[index + 1]?.startSec;
       if (typeof end !== 'number' || !Number.isFinite(end) || end <= start) {
-        throw new Error(`Глава ${index + 1}: невалідна наступна межа`);
+        throw new Error(`${tr('Глава ')}${index + 1}${tr(': невалідна наступна межа')}`);
       }
     } else if (duration) {
       end = duration;
     } else {
-      throw new Error(`Глава ${index + 1}: кінець невідомий без тривалості`);
+      throw new Error(`${tr('Глава ')}${index + 1}${tr(': кінець невідомий без тривалості')}`);
     }
-    if (duration && end > duration) throw new Error(`Глава ${index + 1}: кінець поза тривалістю`);
+    if (duration && end > duration) throw new Error(`${tr('Глава ')}${index + 1}${tr(': кінець поза тривалістю')}`);
     if (index + 1 < chapters.length) {
       const nextStart = Number(chapters[index + 1]?.startSec);
-      if (Number.isFinite(nextStart) && end > nextStart) throw new Error('Глави: межі перекриваються');
+      if (Number.isFinite(nextStart) && end > nextStart) throw new Error(tr('Глави: межі перекриваються'));
     }
     result.push({ ...raw, startSec: start, endSec: end });
   }

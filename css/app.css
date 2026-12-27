@@ -1,79 +1,248 @@
-:root {
-  --bg: #101418;
-  --panel: #182028;
-  --text: #e8eef4;
-  --muted: #93a1ad;
-  --accent: #4da3ff;
-  --accent-contrast: #06121f;
-  --border: #2a3642;
-  --danger: #ff6b6b;
-}
-html[data-theme="light"] {
-  --bg: #f6f8fa;
-  --panel: #ffffff;
-  --text: #17202a;
-  --muted: #5d6b78;
-  --accent: #1f6feb;
-  --accent-contrast: #ffffff;
-  --border: #d8e0e8;
-}
-* { box-sizing: border-box; }
-html, body { margin: 0; padding: 0; }
-body {
-  background: var(--bg);
-  color: var(--text);
-  font: 16px/1.5 system-ui, "Segoe UI", Roboto, sans-serif;
-  min-height: 100vh;
-}
-.topbar {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 12px 16px; border-bottom: 1px solid var(--border);
-  position: sticky; top: 0; background: var(--bg); z-index: 5;
-}
-.topbar h1 { font-size: 18px; margin: 0; }
-main { padding: 16px; max-width: 760px; margin: 0 auto; }
-h2, h3 { margin: 12px 0 6px; }
-h2 { font-size: 22px; }
-h3 { font-size: 16px; color: var(--muted); }
+/* Soloveiko Player: розкладка плеєра. Кольори: tokens.css, компоненти: ui.css. */
+body { min-height: 100dvh; font-size: 15px; }
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+h2, h3, p { margin: 0; }
 .muted { color: var(--muted); }
-.mono { font-variant-numeric: tabular-nums; font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
-.toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-.btn {
-  appearance: none; border: 1px solid var(--border); background: var(--panel);
-  color: var(--text); padding: 9px 14px; border-radius: 10px; font-size: 15px;
-  cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+.muted:empty { display: none; }
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: max(var(--space-3), env(safe-area-inset-top)) var(--space-4) var(--space-3);
+  border-bottom: 1px solid var(--hairline);
 }
-.btn:active { transform: translateY(1px); }
-.btn.primary { background: var(--accent); color: var(--accent-contrast); border-color: transparent; font-weight: 600; }
-.btn.big { font-size: 22px; padding: 12px 22px; border-radius: 999px; }
-.ghost { background: none; border: none; color: var(--text); font-size: 20px; cursor: pointer; padding: 6px; }
-.book-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.topbar h1 { flex: 1; min-width: 0; margin: 0; font-size: 18px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.topbar .patreon-link { flex: none; text-decoration: none; }
+.topbar .mark { width: 40px; height: 40px; border-radius: var(--radius-sm); }
+main { max-width: 640px; margin: 0 auto; padding: var(--space-5) var(--space-4) var(--space-8); margin-bottom: env(safe-area-inset-bottom); }
+section > * + * { margin-top: var(--space-4); }
+
+.toolbar { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.empty { display: grid; justify-items: center; gap: var(--space-4); padding: var(--space-8) var(--space-4); border-radius: var(--radius-lg); background: var(--panel); color: var(--muted); box-shadow: var(--shadow-card); }
+.empty .wave { height: 56px; }
+
+.book-list { display: grid; gap: var(--space-3); padding: 0; list-style: none; }
+.book-list:empty { display: none; }
 .book-list li {
-  background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
-  padding: 12px 14px; display: flex; justify-content: space-between; gap: 10px; align-items: center;
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: var(--space-3) var(--space-4);
+  align-items: center;
+  padding: var(--space-3);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
 }
-.book-list .title { font-weight: 600; }
-.book-list .meta { color: var(--muted); font-size: 13px; }
-.player-card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 14px; }
-.progress-row { display: flex; align-items: center; gap: 10px; }
-.progress-row input[type="range"] { flex: 1; accent-color: var(--accent); }
-.controls { display: flex; gap: 8px; align-items: center; justify-content: center; margin-top: 12px; }
-.controls.wrap { flex-wrap: wrap; justify-content: flex-start; }
-.controls label { display: flex; gap: 6px; align-items: center; color: var(--muted); font-size: 14px; }
-select {
-  background: var(--bg); color: var(--text); border: 1px solid var(--border);
-  border-radius: 8px; padding: 6px 8px; font-size: 14px;
+.book-list li::before {
+  content: attr(data-initial);
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 84px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(150deg, var(--accent), var(--accent-glow));
+  color: var(--accent-contrast);
+  font-size: 28px;
+  font-weight: 700;
 }
-.chapter-list { padding-left: 0; list-style: none; margin: 0; }
-.chapter-list li { padding: 10px 8px; border-bottom: 1px solid var(--border); cursor: pointer; display: flex; justify-content: space-between; gap: 10px; }
-.chapter-list li.active { color: var(--accent); font-weight: 600; }
-.chapter-list .d { color: var(--muted); font-size: 13px; }
+.book-list .title { font-size: 17px; font-weight: 650; letter-spacing: -0.015em; overflow-wrap: anywhere; }
+.book-list .meta { color: var(--muted); font-size: 12.5px; }
+.book-list .actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--space-1); }
+
+.cover {
+  display: grid;
+  place-items: center;
+  width: min(260px, 68vw);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  border-radius: 40px;
+  background: linear-gradient(150deg, var(--accent), var(--accent-glow));
+  box-shadow: var(--shadow-accent), var(--shadow-card);
+}
+.cover .wave { height: 96px; color: var(--accent-contrast); }
+#book-title { text-align: center; font-size: 26px; font-weight: 700; letter-spacing: -0.03em; }
+#book-author { margin-top: var(--space-1); text-align: center; }
+
+.player-card > * + * { margin-top: var(--space-3); }
+.times { display: flex; justify-content: space-between; margin-top: 0; color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.player-card > .times { margin-top: 2px; }
+.controls { display: flex; align-items: center; justify-content: center; gap: var(--space-2); }
+.controls button { min-width: 48px; height: 48px; padding: 0; font-variant-numeric: tabular-nums; }
+.controls .icon { width: 24px; height: 24px; }
+.controls #play { width: 72px; height: 72px; }
+.controls #play .icon { width: 32px; height: 32px; }
+@media (max-width: 30rem) { .controls { gap: var(--space-1); } }
+#play .icon:last-child, #play.playing .icon:first-child { display: none; }
+#play.playing .icon:last-child { display: block; }
+.settings { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+.settings label { display: grid; gap: var(--space-1); color: var(--muted); font-size: 12.5px; }
+#rate, #sleep { height: var(--control); }
+#sleep-status { text-align: center; font-size: 12.5px; }
+#sleep-status:empty { margin: 0; }
+
+h3 { font-size: 17px; }
+.chapter-list { display: grid; gap: var(--space-1); padding: 0; list-style: none; counter-reset: chapter; }
+.chapter-list li { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); min-height: 48px; padding: var(--space-2) var(--space-4); border-radius: var(--radius); cursor: pointer; transition: background-color 160ms var(--ease); }
+.chapter-list li:hover { background: var(--panel-3); }
+.chapter-list li.active { background: var(--accent-soft); color: var(--accent); font-weight: 650; }
+.chapter-list .d { color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+
 #toast {
-  position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%) translateY(20px);
-  background: var(--panel); border: 1px solid var(--border); color: var(--text);
-  padding: 10px 16px; border-radius: 10px; opacity: 0; transition: all .2s; pointer-events: none;
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--space-5) + env(safe-area-inset-bottom));
+  z-index: 10;
+  width: max-content;
   max-width: 90vw;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 20px);
+  transition: opacity 200ms var(--ease), transform 360ms var(--ease-spring);
 }
-#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-#toast.error { border-color: var(--danger); color: var(--danger); }
-[hidden] { display: none !important; }
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+#toast.error { color: var(--danger); background: color-mix(in srgb, var(--danger) 10%, var(--panel)); }
+
+.note { padding: var(--space-3) var(--space-4); border-radius: var(--radius); background: var(--warning-soft); font-size: 13px; }
+.book-list progress { width: 100%; height: 4px; }
+.book-list .actions { align-items: center; justify-content: space-between; }
+.menu { position: relative; }
+.menu > summary { justify-content: center; width: 36px; height: 36px; border-radius: 50%; color: var(--muted); }
+.menu > summary:hover { background: var(--panel-3); color: var(--text); }
+.menu > summary::before { border: 0; transform: none; width: 20px; height: 20px; }
+.menu > div { position: absolute; inset-inline-end: 0; top: 100%; z-index: 4; display: grid; justify-items: stretch; width: max-content; padding: var(--space-2); border: 1px solid var(--hairline); border-radius: var(--radius); box-shadow: var(--shadow); }
+
+#reader { padding: var(--space-4); overflow-wrap: anywhere; }
+#reader-title { margin: 0; }
+#reader-status:empty, #reader-text:empty { display: none; }
+#reader-text {
+  margin-top: var(--space-3);
+  max-height: 55vh;
+  overflow: auto;
+  white-space: pre-wrap;
+  font-size: 1.125rem;
+  line-height: 1.65;
+}
+
+#reader-text img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: var(--space-3) auto;
+  border-radius: var(--radius-sm);
+}
+#reader-text img.missing {
+  width: 100%;
+  min-height: 2em;
+  color: var(--muted);
+  border: 1px dashed var(--hairline);
+}
+
+/* ── скло як на сайті (showcase.css): кант кнопок і карток; базове скло кнопок і списків живе в ui.css ── */
+@property --glass-angle { syntax: "<angle>"; inherits: false; initial-value: -75deg; }
+
+.topbar .icon-button, .controls .icon-button, .menu > summary {
+  background: var(--glass-sheen) 0% 50% / 250% 100% no-repeat var(--panel-3);
+  box-shadow: var(--glass-edge), var(--glass-shadow);
+}
+:is(button, .button):not(.ghost), .menu > summary, .player-card, #reader, .empty, .book-list li { position: relative; }
+:is(:is(button, .button):not(.ghost), .menu > summary, .player-card, #reader, .empty, .book-list li)::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 1px solid transparent;
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(from var(--glass-angle), var(--glass-rim), transparent 9% 40%, var(--glass-rim) 50%, transparent 60% 91%, var(--glass-rim)) border-box;
+  mask: linear-gradient(var(--text) 0 0) padding-box, linear-gradient(var(--text) 0 0) border-box;
+  mask-composite: exclude;
+  transition: --glass-angle calc(var(--glass-time) * 1.4) var(--glass-ease);
+}
+:is(:is(button, .button):not(.ghost), .menu > summary):is(:hover, :focus-visible)::after { --glass-angle: -125deg; }
+:is(button, .button):not(.ghost):not(:disabled):is(:hover, :focus-visible) { transform: scale(0.975); }
+:is(button, .button):not(.ghost):not(:disabled):active { transform: perspective(360px) rotateX(20deg) scale(0.97); }
+
+#library-view, #player-view { position: relative; isolation: isolate; }
+#library-view::before, #player-view::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(closest-side, var(--accent-soft), transparent) 12% 0% / 70% 60% no-repeat,
+    radial-gradient(closest-side, color-mix(in srgb, var(--accent-glow) 13%, transparent), transparent) 100% 70% / 70% 60% no-repeat;
+}
+.player-card, #reader, .empty, .book-list li {
+  border-color: transparent;
+  background:
+    var(--glass-sheen) 0% 50% / 250% 100% no-repeat border-box,
+    var(--glass-wash) border-box,
+    color-mix(in srgb, var(--panel) 68%, transparent);
+  backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: var(--glass-edge), var(--shadow-card);
+}
+/* скло робить кожну книгу окремим шаром: відкрите меню мусить лишатися над наступною */
+.book-list li:has(.menu[open]) { z-index: 4; }
+.player-card select {
+  border-color: transparent;
+  border-radius: var(--radius-pill);
+  padding-inline-start: var(--space-4);
+  background-color: var(--panel-3);
+  box-shadow: var(--glass-edge), var(--glass-shadow);
+}
+.menu > div, #toast {
+  background: var(--glass-wash), color-mix(in srgb, var(--panel) 90%, transparent);
+  backdrop-filter: blur(18px) saturate(160%);
+  box-shadow: var(--glass-edge), var(--shadow);
+}
+.chapter-list li:hover, .chapter-list li.active { box-shadow: var(--glass-edge); }
+
+/* шкали позиції, швидкості й таймера сну: пройдене залите акцентом, --played ставить app.js (Firefox малює це сам, див. ui.css) */
+:is(#seek, #rate, #sleep)::-webkit-slider-runnable-track { background: linear-gradient(90deg, var(--accent), var(--accent-glow)) 0 / var(--played, 0%) 100% no-repeat var(--panel-hover); }
+
+/* Patreon: той самий, що в підвалі сайту (.footer-patreon): розмір і обідок, що постійно обертається */
+.topbar .patreon-link.support { --glass-time: 360ms; --glass-rim: var(--support-rim); min-inline-size: 8.25rem; min-block-size: 3rem; padding: var(--space-2) var(--space-5); font-size: 1.05rem; }
+.topbar .patreon-link.support::after { border-width: 1.5px; animation: glass-orbit 3.2s linear infinite; }
+@keyframes glass-orbit { to { --glass-angle: 285deg; } }
+@media (max-width: 30rem) {
+  .topbar .patreon-link.support { min-inline-size: 0; min-block-size: 2.5rem; padding-inline: var(--space-3); font-size: 0.9rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(button, .button):is(:hover, :focus-visible, :active) { transform: none !important; }
+  .topbar .patreon-link.support::after { animation: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .topbar, .player-card, #reader, .empty, .book-list li, .menu > div, #toast { background: var(--panel); backdrop-filter: none; }
+}
+@media (forced-colors: active) {
+  :is(button, .button, .menu > summary, .player-card, #reader, .empty, .book-list li)::after { display: none; }
+}
+
+#reader-text [data-cue] { cursor: pointer; border-radius: .16em; }
+#reader-text [data-cue]:focus-visible { outline: 2px solid currentColor; }
+/* пошук і закладки: поля та вікно беруть вигляд із ui.css, тут лише розкладка */
+#reader-text .speaking { background: color-mix(in srgb, var(--accent) 30%, transparent); color: var(--text); box-shadow: inset 0 -3px var(--accent); }
+#reader-text::highlight(found) { background: var(--accent); color: var(--on-accent); }
+#reader-text::highlight(saved) { text-decoration: underline double; }
+.reading-tools mark { background: color-mix(in srgb, var(--accent) 30%, transparent); color: inherit; }
+.reading-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.reading-row[hidden], .reading-tools [hidden] { display: none; }
+#search-text { min-width: 0; width: auto; flex: 1 1 12rem; }
+#mark-name { display: block; margin-top: var(--space-2); }
+#mark-list, #search-list { list-style: none; padding: 0; max-height: 28vh; overflow: auto; }
+.reading-tools li { margin: var(--space-2) 0; }
+.reading-tools li button { text-align: left; white-space: normal; height: auto; overflow-wrap: anywhere; }
+#search-list button { display: block; width: 100%; }
+#search-list [aria-current] { outline: 2px solid var(--accent); outline-offset: -3px; }
+
+.toolbar .locale { flex: none; width: auto; margin-inline-start: auto; }

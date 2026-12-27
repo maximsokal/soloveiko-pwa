@@ -1,3 +1,5 @@
+const ACTIONS = ['play', 'pause', 'seekbackward', 'seekforward', 'seekto', 'previoustrack', 'nexttrack'];
+
 export function setupMediaSession({ title, artist, artwork, onPlay, onPause, onSeekBackward, onSeekForward, onSeekTo, onPrev, onNext }) {
   if (!('mediaSession' in navigator)) return;
   navigator.mediaSession.metadata = new MediaMetadata({
@@ -46,4 +48,8 @@ export function clearMediaSession() {
   if (!('mediaSession' in navigator)) return;
   navigator.mediaSession.metadata = null;
   navigator.mediaSession.playbackState = 'none';
+  for (const action of ACTIONS) {
+    try { navigator.mediaSession.setActionHandler(action, null); } catch { /* unsupported action */ }
+  }
+  navigator.mediaSession.setPositionState?.();
 }

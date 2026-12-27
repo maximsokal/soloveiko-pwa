@@ -1,0 +1,347 @@
+/*
+ * Soloveiko · спільні компоненти для Studio, розширення, PWA-плеєра та сайту.
+ * Правила: design/DESIGN.md. Це джерело; копії створює `node scripts/sync-design.mjs`.
+ * Підключати після tokens.css і перед власним CSS застосунку.
+ * Селектори тримаються на :where(), тож будь-який клас застосунку перекриває їх без війни специфічності.
+ */
+
+@font-face {
+  font-family: "Onest";
+  src: url("onest.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* ── основа ─────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+
+:where(body) {
+  margin: 0;
+  background-color: var(--bg);
+  background-image: var(--aurora);
+  background-attachment: fixed;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+:where(h1, h2, h3, h4) { line-height: 1.15; letter-spacing: -0.022em; font-weight: 650; text-wrap: balance; }
+:where(p) { text-wrap: pretty; }
+:where(a) { color: var(--accent); text-underline-offset: 0.22em; }
+:where(code, pre, kbd) { font-family: var(--mono); }
+:where(img) { max-width: 100%; }
+::selection { background: color-mix(in srgb, var(--accent) 30%, transparent); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+/* ── кнопки ─────────────────────────────────────────────────── */
+:where(button, input, select, textarea) { font: inherit; color: inherit; }
+
+:where(button, .button, .btn) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background-color: var(--panel-3);
+  background-image: var(--glass-sheen);
+  background-repeat: no-repeat;
+  background-origin: border-box;
+  background-position: 0% 50%;
+  background-size: 250% 100%;
+  box-shadow: var(--glass-edge), var(--glass-shadow);
+  color: var(--text);
+  font-weight: 550;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 160ms var(--ease), border-color 160ms var(--ease), box-shadow 220ms var(--ease), background-position var(--glass-time) var(--glass-ease), transform 220ms var(--ease-spring), opacity 160ms var(--ease);
+}
+:where(button, .button, .btn):where(:hover:not(:disabled)) { background-color: var(--panel-hover); background-position: 62% 50%; }
+:where(button, .button, .btn):where(:active:not(:disabled)) { transform: scale(0.97); }
+:where(button, .button, .btn):where(:disabled) { opacity: 0.42; cursor: not-allowed; }
+
+:where(button, .button, .btn).primary {
+  background-color: var(--accent);
+  background-image: var(--glass-sheen-accent);
+  color: var(--accent-contrast);
+  font-weight: 650;
+  box-shadow: var(--glass-edge-accent), var(--shadow-accent);
+}
+:where(button, .button, .btn).primary:hover:not(:disabled) { background-color: var(--accent-strong); }
+:where(button, .button, .btn).primary:disabled { box-shadow: var(--glass-edge-accent); }
+
+:where(button, .button, .btn).danger { background-color: var(--danger-strong); color: var(--accent-contrast); font-weight: 650; }
+:where(button, .button, .btn).danger:hover:not(:disabled) { background-color: var(--danger); }
+
+:where(button, .button, .btn).ghost { background: transparent; box-shadow: none; color: var(--muted); }
+:where(button, .button, .btn).ghost:hover:not(:disabled) { background: var(--glass-sheen) 62% 50% / 250% 100% no-repeat var(--panel-3); box-shadow: var(--glass-edge); color: var(--text); }
+
+:where(button, .button, .btn).small { min-height: 30px; padding: var(--space-1) var(--space-3); font-size: 12.5px; }
+:where(button, .button, .btn).big { min-height: 52px; padding: var(--space-3) var(--space-6); font-size: 16px; }
+:where(button, .button, .btn).wide { width: 100%; }
+:where(button, .button, .btn).icon-button {
+  width: var(--control);
+  min-width: var(--control);
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
+}
+:where(button, .button, .btn).icon-button:hover:not(:disabled) { background: var(--glass-sheen) 62% 50% / 250% 100% no-repeat var(--panel-3); box-shadow: var(--glass-edge); color: var(--text); }
+
+:where(button, .button, .btn)[aria-pressed="true"] { background-color: var(--accent-soft); color: var(--accent); }
+
+/* кнопка підтримки (Patreon): яскравіша за решту, той самий у всіх інтерфейсах */
+:where(button, .button, .btn).support, :where(button, .button, .btn).support:hover:not(:disabled) {
+  background-color: var(--support-base);
+  background-image: var(--glass-sheen-accent), var(--support-fill);
+  background-size: 250% 100%, 100% 100%;
+  box-shadow: inset 0 -2px 2px var(--glass-light), var(--support-glow);
+  color: var(--on-support);
+  font-weight: 700;
+}
+:where(button, .button, .btn).support:hover { background-position: 62% 50%, 0 0; }
+
+.icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.icon.solid { fill: currentColor; stroke: none; }
+
+/* ── поля ───────────────────────────────────────────────────── */
+:where(input:not([type="radio"], [type="checkbox"], [type="range"]), select, textarea) {
+  width: 100%;
+  min-height: var(--control);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--field);
+  color: var(--text);
+  transition: border-color 160ms var(--ease), box-shadow 160ms var(--ease), background-color 160ms var(--ease);
+  box-shadow: inset 0 1px 2px var(--glass-drop);
+}
+:where(input, select, textarea):where(:hover:not(:disabled)) { border-color: var(--border-strong); }
+:where(input:not([type="radio"], [type="checkbox"], [type="range"]), select, textarea):focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+:where(input, textarea)::placeholder { color: var(--muted); opacity: 0.75; }
+:where(textarea) { min-height: 80px; resize: vertical; line-height: 1.55; }
+
+select:not([multiple]):not([size]) {
+  appearance: none;
+  padding-inline-end: var(--space-7);
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: right 17px center, right 12px center;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+:where(option) { background: var(--panel); color: var(--text); }
+:where(select[multiple], select[size]) :where(option) { padding: var(--space-1) var(--space-2); border-radius: var(--radius-xs); }
+:where(select[multiple], select[size]) :where(option:checked) { background: var(--accent-soft); color: var(--accent); }
+
+/* випадні списки в стилі системи замість віконних (Chrome і Edge 135+); інші браузери лишають свій список */
+@supports (appearance: base-select) {
+  select:not([multiple]):not([size]), select:not([multiple]):not([size])::picker(select) { appearance: base-select; }
+  select:not([multiple]):not([size]) { display: inline-block; align-content: center; overflow: clip; overflow-clip-margin: content-box; white-space: nowrap; }
+  select:not([multiple]):not([size])::picker-icon { display: none; }
+  select::picker(select) {
+    margin-block: var(--space-1);
+    min-inline-size: anchor-size(width);
+    max-block-size: min(20rem, 100%);
+    padding: var(--space-2);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius);
+    background-color: var(--panel);
+    background-image: var(--glass-wash);
+    box-shadow: var(--glass-edge), var(--shadow);
+    color: var(--text);
+    opacity: 0;
+    translate: 0 -4px;
+    transition: opacity 180ms var(--ease), translate 220ms var(--ease), overlay 220ms allow-discrete, display 220ms allow-discrete;
+  }
+  select:open::picker(select) { opacity: 1; translate: 0 0; }
+  @starting-style { select:open::picker(select) { opacity: 0; translate: 0 -4px; } }
+  select:not([multiple]):not([size]) option {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-height: 34px;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-xs);
+    background: transparent;
+    color: var(--text);
+    font-weight: 500;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    transition: background-color 160ms var(--ease), box-shadow 160ms var(--ease);
+  }
+  select:not([multiple]):not([size]) option::checkmark { order: 1; color: var(--accent); }
+  select:not([multiple]):not([size]) option:checked { background-color: var(--accent-soft); color: var(--accent); font-weight: 650; }
+  select:not([multiple]):not([size]) option:is(:hover, :focus-visible):not(:disabled) { background-color: var(--panel-hover); box-shadow: var(--glass-edge); }
+  select:not([multiple]):not([size]) option:focus-visible { outline-offset: -2px; }
+  select:not([multiple]):not([size]) option:disabled { opacity: 0.42; cursor: not-allowed; }
+}
+
+:where(input[type="file"]) { padding: var(--space-1); color: var(--muted); cursor: pointer; }
+:where(input[type="file"])::file-selector-button {
+  margin-inline-end: var(--space-3);
+  padding: var(--space-1) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font: 600 12.5px var(--font);
+  cursor: pointer;
+}
+
+:where(input[type="radio"], input[type="checkbox"]) { width: 18px; height: 18px; margin: 0; flex: none; accent-color: var(--accent); cursor: pointer; }
+
+:where(input[type="range"]) { appearance: none; width: 100%; height: 20px; margin: 0; background: transparent; cursor: pointer; }
+:where(input[type="range"])::-webkit-slider-runnable-track { height: 6px; border-radius: var(--radius-pill); background: var(--panel-hover); }
+:where(input[type="range"])::-webkit-slider-thumb { appearance: none; width: 18px; height: 18px; translate: 0 -6px; border: 4px solid var(--accent); border-radius: 50%; background: var(--panel); box-shadow: var(--shadow-sm); transition: transform 220ms var(--ease-spring); }
+:where(input[type="range"]):active::-webkit-slider-thumb { transform: scale(1.25); }
+:where(input[type="range"])::-moz-range-track { height: 6px; border-radius: var(--radius-pill); background: var(--panel-hover); }
+:where(input[type="range"])::-moz-range-progress { height: 6px; border-radius: var(--radius-pill); background: var(--accent); }
+:where(input[type="range"])::-moz-range-thumb { width: 10px; height: 10px; border: 4px solid var(--accent); border-radius: 50%; background: var(--panel); }
+
+:where(progress) { appearance: none; width: 100%; height: 6px; border: 0; border-radius: var(--radius-pill); overflow: hidden; background: var(--panel-hover); color: var(--accent); }
+:where(progress)::-webkit-progress-bar { background: var(--panel-hover); }
+:where(progress)::-webkit-progress-value { border-radius: var(--radius-pill); background: linear-gradient(90deg, var(--accent), var(--accent-glow)); transition: width 240ms var(--ease); }
+:where(progress)::-moz-progress-bar { border-radius: var(--radius-pill); background: var(--accent); }
+
+:where(label.field) { display: grid; gap: var(--space-2); font-weight: 550; }
+:where(label.field > span) { color: var(--muted); font-size: 12.5px; }
+:where(label.field small) { color: var(--faint); font-size: 12px; }
+
+/* ── поверхні ───────────────────────────────────────────────── */
+:where(.surface, .card) {
+  padding: var(--space-5);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  background-image: var(--glass-wash);
+  box-shadow: var(--glass-edge), var(--shadow-card);
+}
+.glass {
+  background: color-mix(in srgb, var(--panel) 78%, transparent);
+  backdrop-filter: blur(18px) saturate(160%);
+}
+
+:where(.chip, .badge) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: var(--panel-3);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+:where(.chip, .badge) .icon { width: 14px; height: 14px; }
+:where(.chip, .badge).ok { background: var(--success-soft); color: var(--success); }
+:where(.chip, .badge).pending { background: var(--warning-soft); color: var(--warning); }
+:where(.chip, .badge).bad { background: var(--danger-soft); color: var(--danger); }
+:where(.chip, .badge).accent, .badge.kind { background: var(--accent-soft); color: var(--accent); }
+
+/* ── сегментований перемикач ────────────────────────────────── */
+:where(.segmented) { display: flex; gap: var(--space-1); padding: var(--space-1); border-radius: var(--radius-pill); background: var(--panel-3); box-shadow: var(--glass-edge); }
+:where(.segmented > button, .segmented > a) {
+  min-height: 32px;
+  padding: var(--space-1) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  box-shadow: none;
+}
+.segmented > :is(button, a):hover:not(:disabled) { background: transparent; color: var(--text); }
+.segmented > :is(button, a):is(.active, [aria-current="page"], [aria-selected="true"]) { background: light-dark(var(--panel), var(--panel-hover)); color: var(--text); box-shadow: var(--glass-edge), var(--glass-shadow); font-weight: 650; }
+
+/* ── розкривні блоки ────────────────────────────────────────── */
+:where(summary) { cursor: pointer; font-weight: 600; list-style: none; display: flex; align-items: center; gap: var(--space-2); }
+:where(summary)::-webkit-details-marker { display: none; }
+:where(summary)::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border: solid var(--muted);
+  border-width: 0 1.8px 1.8px 0;
+  transform: rotate(-45deg);
+  transition: transform 220ms var(--ease-spring);
+}
+:where(details[open] > summary)::before { transform: rotate(45deg); }
+
+/* ── знак і звукова хвиля ───────────────────────────────────── */
+.mark { display: block; flex: none; width: 46px; height: 46px; overflow: hidden; border-radius: var(--radius); background: var(--logo-tile); }
+.mascot-host { display: block; }
+.mascot-host .mascot { display: block; width: 100%; height: 100%; object-fit: contain; padding: 2px; }
+
+/* Фірмовий знак голосу: <span class="wave" aria-hidden="true"><i></i>…</span>; .live оживляє смуги. */
+.wave { display: inline-flex; align-items: center; gap: var(--space-1); height: 32px; color: var(--accent); }
+.wave i { width: 3px; height: 30%; border-radius: var(--radius-pill); background: currentColor; transform-origin: center; }
+.wave i:nth-child(2n) { height: 62%; }
+.wave i:nth-child(3n) { height: 100%; }
+.wave i:nth-child(5n) { height: 46%; }
+.wave i:nth-child(7n) { height: 78%; }
+.wave.live i { animation: wave 1100ms var(--ease) infinite alternate; }
+.wave.live i:nth-child(2n) { animation-delay: -320ms; }
+.wave.live i:nth-child(3n) { animation-delay: -640ms; }
+.wave.live i:nth-child(5n) { animation-delay: -870ms; }
+@keyframes wave { from { transform: scaleY(0.35); } to { transform: scaleY(1); } }
+
+/* ── рух ────────────────────────────────────────────────────── */
+.rise { animation: rise 520ms var(--ease) both; }
+@keyframes rise { from { opacity: 0; translate: 0 10px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* ── значки кнопок: <button data-glyph="play"> ── */
+:where([data-glyph])::before { content: ""; flex: none; width: 1em; height: 1em; background: currentColor; mask: var(--glyph) center / contain no-repeat; }
+[data-glyph="play"] { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 5v14l11-7z'/%3E%3C/svg%3E"); }
+[data-glyph="pause"] { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 5h4v14H6zM14 5h4v14h-4z'/%3E%3C/svg%3E"); }
+[data-glyph="stop"] { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='6' y='6' width='12' height='12' rx='2'/%3E%3C/svg%3E"); }
+[data-glyph="repeat"] { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M5 12a7 7 0 1 0 2-4.9M7 3v4.5h4.5'/%3E%3C/svg%3E"); }
+[data-glyph="prev"] { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M16 5v14L5 12z'/%3E%3C/svg%3E"); }
+[data-glyph="next"] { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 5v14l11-7z'/%3E%3C/svg%3E"); }
+[data-glyph="close"] { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E"); }
+[data-glyph="menu"] { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M4 7h16M4 12h16M4 17h16'/%3E%3C/svg%3E"); }
+[data-glyph="more"] { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M5 12h.01M12 12h.01M19 12h.01'/%3E%3C/svg%3E"); }
+
+/* ── вікно підтвердження (ask.js) ── */
+dialog.ask { width: min(420px, calc(100vw - 32px)); padding: var(--space-6); border: 1px solid var(--hairline); border-radius: var(--radius-lg); background: var(--panel); color: var(--text); box-shadow: var(--shadow); }
+dialog.ask[open] { animation: rise 260ms var(--ease) both; }
+dialog.ask::backdrop { background: var(--overlay); backdrop-filter: blur(8px); }
+dialog.ask p { margin: 0; overflow-wrap: anywhere; line-height: 1.5; }
+.ask-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-5); }
+
+/* ── перетягування файлів у вікно ── */
+.drop-overlay { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: var(--space-6); background: var(--overlay); backdrop-filter: blur(8px); pointer-events: none; }
+.drop-overlay p { margin: 0; padding: var(--space-7) var(--space-8); border: 2px dashed var(--accent); border-radius: var(--radius-lg); background: var(--panel); font-weight: 650; text-align: center; }

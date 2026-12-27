@@ -1,0 +1,143 @@
+/*
+ * Soloveiko · дизайн-токени. ЄДИНЕ місце, де живуть кольори.
+ * Правила: design/DESIGN.md. Змінюйте тільки блок «SEEDS»; усе інше виводиться з нього.
+ * Це джерело. Копії studio/tokens.css і extension/tokens.css створює
+ * `node scripts/sync-design.mjs` (перевірка: `--check`, також у `npm test`).
+ *
+ * Палітра взята зі знака promo/logo: бузковий #a799f1 (птах), блідо-блакитний #cdd6fd (щоки), чорнило #100e12 (крила).
+ */
+
+/* ── SEEDS · світла тема (типова) ───────────────────────────── */
+:root {
+  --c-bg: #eeeef5;      /* тло застосунку: бліда блакить зі знака */
+  --c-surface: #ffffff; /* панелі й картки */
+  --c-fg: #15121f;      /* текст: чорнило зі знака, трохи світліше */
+  --c-brand: #5b3fe4;   /* акцент: бузковий зі знака, темніший під контраст 4.5:1 із текстом на ньому */
+  --c-ok: #0e7a55;
+  --c-warn: #8c5a05;
+  --c-bad: #c02f45;
+  --shadow-a: 0.14;     /* прозорість тіней */
+  --only-light: block; /* картинки, що мають окремі варіанти для кожної теми */
+  --only-dark: none;
+  color-scheme: light;
+}
+
+/* ── SEEDS · темна тема ─────────────────────────────────────── */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --c-bg: #0b0a11;
+    --c-surface: #15131d;
+    --c-fg: #f0eefa;
+    --c-brand: #b2a2ff;
+    --c-ok: #4fd1a5;
+    --c-warn: #eab354;
+    --c-bad: #ff7d86;
+    --shadow-a: 0.5;
+    --only-light: none;
+    --only-dark: block;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --c-bg: #0b0a11;
+  --c-surface: #15131d;
+  --c-fg: #f0eefa;
+  --c-brand: #b2a2ff;
+  --c-ok: #4fd1a5;
+  --c-warn: #eab354;
+  --c-bad: #ff7d86;
+  --shadow-a: 0.5;
+  --only-light: none;
+  --only-dark: block;
+  color-scheme: dark;
+}
+:root[data-theme="light"] { color-scheme: light; }
+
+/* ── ПОХІДНІ · однакові для обох тем, нічого не міняти поштучно ── */
+:root {
+  --bg: var(--c-bg);
+  --panel: var(--c-surface);
+  --panel-2: color-mix(in srgb, var(--c-fg) 4%, var(--c-surface));
+  --panel-3: color-mix(in srgb, var(--c-fg) 7%, var(--c-surface));
+  --panel-hover: color-mix(in srgb, var(--c-fg) 11%, var(--c-surface));
+  --field: color-mix(in srgb, var(--c-fg) 3%, var(--c-surface));
+  --text: var(--c-fg);
+  --muted: color-mix(in srgb, var(--c-fg) 68%, var(--c-surface));
+  --faint: color-mix(in srgb, var(--c-fg) 52%, var(--c-surface));
+  --hairline: color-mix(in srgb, var(--c-fg) 8%, transparent);
+  --border: color-mix(in srgb, var(--c-fg) 11%, var(--c-surface));
+  --border-strong: color-mix(in srgb, var(--c-fg) 25%, var(--c-surface));
+
+  --accent: var(--c-brand);
+  --accent-strong: color-mix(in srgb, var(--c-fg) 14%, var(--c-brand));
+  --accent-soft: color-mix(in srgb, var(--c-brand) 14%, transparent);
+  --accent-glow: color-mix(in srgb, var(--c-brand) 55%, #8fb4ff); /* бузковий у бік блакитних щік знака */
+  --accent-contrast: var(--c-bg); /* текст на суцільному акценті або статусі */
+  --on-accent: var(--accent-contrast);
+  --focus: var(--c-brand);
+
+  --success: var(--c-ok);
+  --success-soft: color-mix(in srgb, var(--c-ok) 13%, transparent);
+  --warning: var(--c-warn);
+  --warning-soft: color-mix(in srgb, var(--c-warn) 13%, transparent);
+  --danger: var(--c-bad);
+  --danger-strong: color-mix(in srgb, var(--c-fg) 12%, var(--c-bad));
+  --danger-soft: color-mix(in srgb, var(--c-bad) 11%, transparent);
+
+  --aurora:
+    radial-gradient(60rem 36rem at 92% -12%, color-mix(in srgb, var(--c-brand) 17%, transparent), transparent 70%),
+    radial-gradient(48rem 32rem at -8% 4%, color-mix(in srgb, #8fb4ff 17%, transparent), transparent 70%);
+
+  --overlay: color-mix(in srgb, #08070d 58%, transparent);
+  --logo-tile: #e9ecff; /* бліда підкладка під знак: чорні крила читаються в обох темах */
+  --media: #0c0a10; /* тло відеоплеєра: завжди темне */
+  --shadow-up-color: rgb(0 0 0 / 25%);
+  --shadow-sm: 0 1px 2px rgb(20 12 52 / calc(var(--shadow-a) * 0.7)), 0 2px 8px rgb(20 12 52 / calc(var(--shadow-a) * 0.4));
+  --shadow-card: 0 1px 2px rgb(20 12 52 / calc(var(--shadow-a) * 0.3)), 0 14px 36px -18px rgb(20 12 52 / var(--shadow-a));
+  --shadow: 0 28px 70px -20px rgb(10 6 30 / calc(var(--shadow-a) * 2.4)), 0 4px 14px rgb(10 6 30 / var(--shadow-a));
+  --shadow-accent: 0 6px 14px -10px color-mix(in srgb, var(--c-brand) 45%, transparent);
+
+  /* скло: відблиски, кант і м'які тіні; у темній темі приглушені */
+  --glass-light: light-dark(rgb(255 255 255 / 0.75), rgb(255 255 255 / 0.07));
+  --glass-line: color-mix(in srgb, var(--c-fg) 10%, transparent);
+  --glass-drop: rgb(20 12 52 / calc(var(--shadow-a) * 0.45));
+  --glass-edge: inset 0 0 0 1px var(--glass-line), inset 0 1px 1px var(--glass-light), inset 0 -2px 2px var(--glass-light);
+  --glass-edge-accent: inset 0 1px 1px light-dark(rgb(255 255 255 / 0.3), rgb(255 255 255 / 0.5)), inset 0 -2px 2px light-dark(rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.4));
+  --glass-shadow: 0 2px 4px -2px var(--glass-drop), 0 7px 12px -10px var(--glass-drop);
+  --glass-sheen: linear-gradient(-45deg, transparent 32%, light-dark(rgb(255 255 255 / 0.65), rgb(255 255 255 / 0.09)) 45% 52%, transparent 65%);
+  --glass-sheen-accent: linear-gradient(-45deg, transparent 32%, light-dark(rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.36)) 45% 52%, transparent 65%);
+  --glass-wash: linear-gradient(160deg, light-dark(rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.035)), transparent 45%);
+  --glass-rim: light-dark(rgb(21 18 31 / 0.18), rgb(255 255 255 / 0.18));
+  --glass-time: 500ms;
+  --glass-ease: cubic-bezier(0.25, 1, 0.5, 1);
+
+  /* кнопка підтримки (Patreon): фіолетовий у тон бренду, однаковий в обох темах */
+  --support-fill: linear-gradient(115deg, #5f43cf, #7442c2 55%, #8c42b0);
+  --support-base: #6a43c8;
+  --support-glow: 0 6px 14px -9px rgb(116 66 194 / 0.55);
+  --support-rim: rgb(255 255 255 / 0.68);
+  --on-support: #ffffff;
+
+  /* шкала відступів: усі padding, margin і gap беруть значення лише звідси (виняток: 2px для оптичних дрібниць) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 48px;
+
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius: 16px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+  --control: 38px; /* висота кнопки та поля */
+
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: linear(0, 0.21 6%, 0.62 15%, 0.93 26%, 1.07 36%, 1.07 46%, 1.01 62%, 0.995 78%, 1);
+
+  --font: "Onest", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --mono: "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
